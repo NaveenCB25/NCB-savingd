@@ -1,0 +1,69 @@
+{
+  "modules": [
+    {
+      "name": "app",
+      "dependencies": [
+        {
+          "type": "library",
+          "name": "android-r-class-1"
+        },
+        {
+          "type": "library",
+          "name": "android-sdk-android-35"
+        }
+      ],
+      "contentRoots": [
+        {
+          "path": "e:\\NCB-Savings-Metaverse-Android\\NCB-Savings\\app",
+          "sourceRoots": [
+            {
+              "path": "e:\\NCB-Savings-Metaverse-Android\\NCB-Savings\\app\\src\\main\\java",
+              "type": "java-source"
+            }
+          ]
+        }
+      ],
+      "facets": []
+    }
+  ],
+  "libraries": [
+    {
+      "name": "android-r-class-1",
+      "type": "java-imported",
+      "roots": [
+        {
+          "path": "e:\\NCB-Savings-Metaverse-Android\\NCB-Savings\\app\\build\\intermediates\\compile_and_runtime_not_namespaced_r_class_jar\\debug\\processDebugResources\\R.jar",
+          "type": "CLASSES"
+        }
+      ],
+      "properties": {}
+    },
+    {
+      "name": "android-sdk-android-35",
+      "type": "java-imported",
+      "roots": [
+        {
+          "path": "E:\\NCB-Savings-Metaverse-Android\\NCB-Savings\\.toolchain\\android-sdk\\platforms\\android-35\\android.jar",
+          "type": "CLASSES"
+        }
+      ],
+      "properties": {}
+    }
+  ],
+  "sdks": [],
+  "kotlinSettings": [
+    {
+      "name": "Kotlin",
+      "sourceRoots": [
+        "e:\\NCB-Savings-Metaverse-Android\\NCB-Savings\\app\\src\\main\\java"
+      ],
+      "configFileItems": [],
+      "module": "app",
+      "useProjectSettings": false,
+      "compilerArguments": [
+        "-jvm-target",
+        "17"
+      ]
+    }
+  ]
+}

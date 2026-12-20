@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NCB Savings</string>
+    <string name="notification_channel_name">Savings reminders</string>
+    <string name="notification_channel_description">Daily savings and challenge milestone reminders</string>
+    <string name="daily_reminder_title">Your saving moment is here</string>
+    <string name="daily_reminder_message">Open NCB Savings and complete today’s 100-day challenge target.</string>
+    <string name="milestone_title">%1$d-day milestone reached</string>
+    <string name="milestone_message">Your Next Coin Builder streak is growing. Keep the orbit moving.</string>
+    <string name="challenge_complete_title">100-day challenge complete</string>
+    <string name="challenge_complete_message">You completed all 100 savings days and reached the ₹50,500 plan.</string>
+</resources>

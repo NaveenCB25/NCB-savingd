@@ -1,0 +1,1 @@
+e:\NCB-Savings-Metaverse-Android\NCB-Savings\app\build\intermediates\compile_and_runtime_not_namespaced_r_class_jar\debug\processDebugResources\R.jar;E:\NCB-Savings-Metaverse-Android\NCB-Savings\.toolchain\android-sdk\platforms\android-35\android.jar
