@@ -1,48 +1,198 @@
-# NCB Savings — Android
+# NCB Savings — Next Coin Builder
 
-An original 100-day savings challenge app, with an animated purple Metaverse Liquid Glass interface.
+**Developed by:** Naveen CB  
+**Platform:** Android  
+**Category:** Personal Finance & Savings Tracker  
+**Design:** Metaverse Liquid Glass UI  
+**Currency:** Indian Rupee (INR)
 
-## Architecture
-This update retains the existing Java Android WebView and Firebase integration, rather than rewriting it in Kotlin/Compose. The interface uses resolution-independent CSS and vector graphics. Daily reminder notifications are not implemented in this version.
+## 1. About the Application
 
-## Features
-- Day n target: ₹10 × n. Total target: ₹50,500.
-- Daily checklist with saved, missed, today and upcoming statuses.
-- Actual amount, completed days, streak, milestones, and correct planned versus actual cumulative charts.
-- Custom challenge start date; reset only after confirmation.
-- Google account authentication through Android Credential Manager and Firebase.
-- Individual Firestore documents at users/{Firebase Auth UID}, with deny-by-default owner-only rules.
-- Offline browser demo uses local storage; it never pretends to be Google sign-in.
-- This is a savings tracker; it does not store, collect, or transfer money.
+NCB Savings is a personal savings tracker developed to encourage financial discipline and help users build consistent money-saving habits through a structured 100-day savings challenge.
 
-## Open in Android Studio
-1. Extract this ZIP and open the **NCB-Savings** directory in Android Studio (not just the app folder).
-2. Use JDK 17, Android SDK Platform 35, and Gradle 8.9 (compatible with Android Gradle Plugin 8.7.3). Let Android Studio install missing components.
-3. This source archive intentionally does not include a binary Gradle wrapper. If needed, select a locally installed Gradle 8.9 distribution in Android Studio's Gradle settings, or run `gradle wrapper --gradle-version 8.9` from the project root with Gradle installed.
-4. Sync the project. A private local demo can run even without Firebase setup. For shared usage, finish the following required cloud configuration before distributing an APK.
+The application starts with a daily savings target of ₹10 and increases the target by ₹10 every day. By successfully completing the challenge, a user can accumulate ₹50,500.
 
-## Enable multi-user Google sign-in and cloud sync
-1. Visit https://console.firebase.google.com/ and create a project you own.
-2. Register an Android app using package **com.ncb.savings**.
-3. In Android Studio, use the Gradle signingReport task (or `gradle :app:signingReport`) to obtain your signing certificate's SHA-1 and SHA-256. Add these to your Firebase Android app's settings. For distribution, register the fingerprint for the actual release signing key as well.
-4. In Firebase Authentication enable the Google sign-in provider and choose the support email if requested.
-5. Download the updated **google-services.json** and put it in the **app/** directory. No real service configuration or secret is supplied in this ZIP.
-6. Create a Cloud Firestore database in Native mode. In the Firestore Rules tab paste **firestore.rules** from the root of this project, then publish the rules. Do not use public test-mode rules.
-7. Sync Gradle again and run the app on an Android device with Google Play services. Tap Continue with Google, select an account and begin the challenge.
-8. To verify separate profiles, save Day 1 in account A, sign out, sign in with account B and verify it starts with no savings, then sign back in to account A. On a second device signed in with A, confirm Day 1 syncs. Test that two accounts cannot read/write one another's UID path with the Firestore Rules simulator or Firebase Emulator Suite.
+**Tagline:** Small Savings. Bigger Future.
 
-## Build and share
-In Android Studio, select Build > Build App Bundle(s) / APK(s) > Build APK(s). A debug APK is suitable for private testing. For distribution, use Android Studio's Generate Signed Bundle/APK option and keep your signing key private; add its corresponding SHA fingerprints in Firebase. Send the resulting APK to your friends. Android may require the receiving user to permit the file-opening app to install APKs from unknown sources.
+## 2. Purpose and Objectives
 
-Command-line alternative with Gradle installed: `gradle :app:assembleDebug`
-Output: `app/build/outputs/apk/debug/app-debug.apk`
+- Develop consistent daily saving habits.
+- Encourage financial discipline among students and individuals.
+- Track daily savings and financial progress.
+- Achieve a structured savings goal within 100 days.
+- Provide a secure and personalized savings tracking experience.
+- Make saving money engaging through animations and achievements.
 
-## Data and privacy
-Each account stores only the challenge start date and saved day statuses in Firestore. The UI uses Firebase's authenticated UID, not an email typed into a form. The app never asks for a Gmail password. Different accounts have separate records. Cloud sync requires configuration, network access for initial sign-in, and Firebase service availability. Firestore caches and queues changes for the same account when offline after initial loading; pending sync status is visible. Local demo progress is separate from cloud progress and remains on the device.
+NCB Savings is a tracking application, not a banking or payment application. It does not collect, hold or transfer actual money.
 
-The archive was not compiled into an APK because the creation environment does not contain the Android SDK or Gradle. The standalone HTML interface can be tested immediately by opening app/src/main/assets/index.html in a browser. Google sign-in and cloud sync require the setup above and real device verification.
+## 3. Savings Methodology
 
-Official references:
-- https://firebase.google.com/docs/auth/android/google-signin
-- https://firebase.google.com/docs/android/setup
-- https://firebase.google.com/docs/firestore/security/rules-conditions
+The application uses an Arithmetic Progression (AP) to calculate daily and cumulative savings.
+
+### Daily Savings Formula
+
+A(n) = 10 × n
+
+Where n represents the challenge day.
+
+### Cumulative Savings Formula
+
+S(n) = 5 × n × (n + 1)
+
+### Average Daily Savings
+
+Average = Total Savings / Number of Days
+
+Average = ₹50,500 / 100
+
+Average daily savings = ₹505
+
+| Day | Daily Target | Cumulative Savings |
+|---|---:|---:|
+| 1 | ₹10 | ₹10 |
+| 2 | ₹20 | ₹30 |
+| 3 | ₹30 | ₹60 |
+| 10 | ₹100 | ₹550 |
+| 25 | ₹250 | ₹3,250 |
+| 50 | ₹500 | ₹12,750 |
+| 75 | ₹750 | ₹28,500 |
+| 100 | ₹1,000 | ₹50,500 |
+
+**Total savings goal: ₹50,500**
+
+## 4. Application Features
+
+- 100-day savings challenge.
+- Daily savings targets and completion tracking.
+- Saved, missed, today and upcoming day statuses.
+- Custom challenge start date.
+- Savings history and streak tracking.
+- Planned versus actual cumulative savings charts.
+- Milestones and achievements.
+- Google account authentication.
+- Independent savings profiles for multiple users.
+- Firebase cloud synchronization.
+- Offline demo functionality.
+- Challenge reset with confirmation.
+
+## 5. User Interface and Animations
+
+The application features a futuristic Metaverse Liquid Glass interface.
+
+- Dark purple and black theme.
+- Neon cyan, purple and pink gradients.
+- Transparent glass cards.
+- Floating 3D-style savings orb.
+- Animated orbital rings.
+- Coin and particle celebration effects.
+- Smooth screen transitions.
+- Responsive mobile layouts.
+- Resolution-independent vector graphics.
+
+## 6. Tools and Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Java | Native Android application logic |
+| HTML5 | User interface structure |
+| CSS3 | Liquid Glass styling and animations |
+| JavaScript | Savings calculations and interactive functionality |
+| Android WebView | Rendering the application interface |
+| Firebase Authentication | Secure Google account authentication |
+| Cloud Firestore | Individual user savings records |
+| Android Credential Manager | Google sign-in integration |
+| Android Studio | Android development and APK compilation |
+| VS Code | Source code development and editing |
+| Gradle 8.9 | Build automation |
+| Android Gradle Plugin 8.7.3 | Android project compilation |
+| JDK 17 | Java development environment |
+| Android SDK 35 | Android platform development tools |
+| Git and GitHub | Version control and source code management |
+
+## 7. Application Architecture
+
+The application uses a Java Android WebView architecture integrated with Firebase.
+
+User Interface → JavaScript Savings Logic → Android Native Layer → Firebase Authentication → Cloud Firestore
+
+Each authenticated user's savings records are stored separately using their unique Firebase Authentication UID.
+
+Database path:
+
+`users/{Firebase Auth UID}`
+
+Firestore security rules must restrict access to the authenticated account owner.
+
+## 8. Security and Privacy
+
+- Google authentication without requesting Gmail passwords.
+- Independent savings records for each user.
+- Owner-only Firestore access rules.
+- No access to Gmail messages, contacts or SMS.
+- No bank account access or financial transactions.
+- No unnecessary collection of personal information.
+- Local demo records remain separate from authenticated cloud records.
+
+The application must undergo security testing before public distribution. Live authentication and database security depend on correct Firebase configuration.
+
+## 9. Installation and Build Requirements
+
+- Android Studio or VS Code with Android build tools.
+- JDK 17.
+- Android SDK Platform 35.
+- Gradle 8.9.
+- Firebase project for Google authentication and cloud synchronization.
+
+### Firebase Configuration
+
+1. Create a Firebase project.
+2. Register the Android package `com.ncb.savings`.
+3. Register the signing certificate SHA-1 and SHA-256 fingerprints.
+4. Enable Google authentication.
+5. Download `google-services.json`.
+6. Place the configuration file inside the `app/` directory.
+7. Create a Cloud Firestore database.
+8. Publish the supplied owner-only Firestore security rules.
+9. Sync Gradle and test authentication on an Android device.
+
+### Generate APK
+
+Open the project root in Android Studio and select the Build APK option.
+
+Alternatively, with Gradle installed, execute:
+
+`gradle :app:assembleDebug`
+
+APK output location:
+
+`app/build/outputs/apk/debug/app-debug.apk`
+
+For public distribution, generate a signed release APK and securely maintain the signing key.
+
+## 10. Future Enhancements
+
+- Daily savings reminder notifications.
+- Custom savings amounts and challenge durations.
+- Multiple savings challenges.
+- Monthly and yearly savings reports.
+- Exportable savings statements.
+- Additional themes and animations.
+- Multilingual support.
+
+## 11. Current Development Status
+
+The source project and interactive interface have been prepared. APK compilation, live Google authentication, cloud synchronization and device-level security verification must be completed before distribution.
+
+Daily reminder notifications are planned but are not implemented in the current version.
+
+## 12. Developer Information
+
+**Developer:** Naveen CB
+
+**Project:** NCB Savings — Next Coin Builder
+
+**Purpose:** Helping individuals develop financial discipline and achieve their savings goals through consistent daily contributions.
+
+© 2026 Naveen CB — NCB Savings.
+
+**Save Today. Build Tomorrow.**
