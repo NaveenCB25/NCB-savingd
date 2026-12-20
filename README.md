@@ -69,7 +69,7 @@ Average daily savings = ₹505
 - Savings history and streak tracking.
 - Planned versus actual cumulative savings charts.
 - Milestones and achievements.
-- Google account authentication.
+- Email and password authentication.
 - Independent savings profiles for multiple users.
 - Firebase cloud synchronization.
 - Offline demo functionality.
@@ -98,9 +98,8 @@ The application features a futuristic Metaverse Liquid Glass interface.
 | CSS3 | Liquid Glass styling and animations |
 | JavaScript | Savings calculations and interactive functionality |
 | Android WebView | Rendering the application interface |
-| Firebase Authentication | Secure Google account authentication |
+| Firebase Authentication | Secure email and password authentication |
 | Cloud Firestore | Individual user savings records |
-| Android Credential Manager | Google sign-in integration |
 | Android Studio | Android development and APK compilation |
 | VS Code | Source code development and editing |
 | Gradle 8.9 | Build automation |
@@ -125,7 +124,7 @@ Firestore security rules must restrict access to the authenticated account owner
 
 ## 8. Security and Privacy
 
-- Google authentication without requesting Gmail passwords.
+- Firebase email/password authentication; passwords are handled by Firebase and are not stored in Firestore.
 - Independent savings records for each user.
 - Owner-only Firestore access rules.
 - No access to Gmail messages, contacts or SMS.
@@ -141,19 +140,18 @@ The application must undergo security testing before public distribution. Live a
 - JDK 17.
 - Android SDK Platform 35.
 - Gradle 8.9.
-- Firebase project for Google authentication and cloud synchronization.
+- Firebase project for email authentication and cloud synchronization.
 
 ### Firebase Configuration
 
 1. Create a Firebase project.
 2. Register the Android package `com.ncb.savings`.
-3. Register the signing certificate SHA-1 and SHA-256 fingerprints.
-4. Enable Google authentication.
-5. Download `google-services.json`.
-6. Place the configuration file inside the `app/` directory.
-7. Create a Cloud Firestore database.
-8. Publish the supplied owner-only Firestore security rules.
-9. Sync Gradle and test authentication on an Android device.
+3. In Authentication > Sign-in method, enable Email/Password.
+4. Download `google-services.json`.
+5. Place the configuration file inside the `app/` directory.
+6. Create a Cloud Firestore database.
+7. Publish the supplied owner-only Firestore security rules.
+8. Sync Gradle and test authentication on an Android device.
 
 ### Generate APK
 
@@ -181,7 +179,7 @@ For public distribution, generate a signed release APK and securely maintain the
 
 ## 11. Current Development Status
 
-The source project and interactive interface have been prepared. APK compilation, live Google authentication, cloud synchronization and device-level security verification must be completed before distribution.
+The source project and interactive interface have been prepared. APK compilation, live email authentication, cloud synchronization and device-level security verification must be completed before distribution.
 
 Daily reminder notifications are planned but are not implemented in the current version.
 

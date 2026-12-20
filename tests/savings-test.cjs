@@ -10,6 +10,8 @@ sandbox.window.window=sandbox.window;
 vm.createContext(sandbox);
 vm.runInContext(source,sandbox);
 function read(code){return vm.runInContext(code,sandbox)}
+assert.match(html,/id="email" type="email"/);assert.match(html,/id="password" type="password"/);
+assert.match(html,/Sign in with email/);assert.doesNotMatch(html,/Continue with Google/);
 assert.equal(read('target(1)'),10);assert.equal(read('target(100)'),1000);
 assert.equal(read('planned(25)'),3250);assert.equal(read('planned(50)'),12750);assert.equal(read('planned(75)'),28500);assert.equal(read('planned(100)'),50500);
 assert.equal(read('dayNumber()'),1);assert.equal(read('sum().total'),0);
@@ -23,6 +25,8 @@ read('window.ncbAccount({name:"Account A",email:"a@example.test"})');assert.equa
 read('window.ncbData({startDate:isoToday(),days:{d1:true}},false,false)');assert.equal(read('sum().total'),10);
 read('window.ncbAccount({name:"Account B",email:"b@example.test"})');assert.equal(read('sum().total'),0);
 read('window.ncbData({startDate:isoToday(),days:{d2:true}},false,false)');assert.equal(read('sum().total'),20);
+sandbox.Android={setDay(day,complete,count){sandbox.cloudWrite={day,complete,count}}};
+read('toggleDay(3)');assert.equal(read('sum().total'),50);assert.deepEqual(sandbox.cloudWrite,{day:3,complete:true,count:2});
 read('enterDemo()');assert.equal(read('sum().total'),50500);
 assert.equal(read('validDate("2026-02-30")'),false);
-console.log('PASS: calculation, milestone totals, record and undo, storage reload, 100-day goal, simulated account state separation, demo isolation, date validation');
+console.log('PASS: email login UI, calculation, milestone totals, local and cloud day updates, storage reload, account separation, demo isolation, date validation');

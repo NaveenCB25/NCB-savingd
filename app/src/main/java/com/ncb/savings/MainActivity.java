@@ -6,7 +6,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
+import android.util.Patterns;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -15,21 +15,18 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.core.content.ContextCompat;
-import androidx.credentials.Credential;
-import androidx.credentials.CredentialManager;
-import androidx.credentials.CredentialManagerCallback;
-import androidx.credentials.CustomCredential;
-import androidx.credentials.GetCredentialRequest;
-import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.exceptions.GetCredentialException;
 
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -51,16 +48,14 @@ public class MainActivity extends Activity {
     private WebView web;
     private FirebaseAuth auth;
     private FirebaseFirestore db;
-    private CredentialManager credentialManager;
     private ListenerRegistration listener;
     private String activeUid;
-    private boolean credentialRequestRunning;
+    private boolean authRequestRunning;
     private int generation;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        credentialManager = CredentialManager.create(this);
         FirebaseApp app = FirebaseApp.initializeApp(this);
         if (app != null) {
             auth = FirebaseAuth.getInstance();
@@ -118,8 +113,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean configured() {
-        return auth != null && db != null
-                && getResources().getIdentifier("default_web_client_id", "string", getPackageName()) != 0;
+        return auth != null && db != null;
     }
 
     private void send(String function, String arguments) {
@@ -153,107 +147,89 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void requestGoogleCredential(boolean deletingAccount) {
+    private void authenticateWithEmail(String email, String password, boolean createAccount) {
         if (!configured()) {
-            error("Firebase project setup is required for Google sign-in.");
+            error("Firebase project setup is required for email sign-in.");
             return;
         }
-        if (credentialRequestRunning) {
+        String cleanEmail = email == null ? "" : email.trim();
+        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            error("Enter a valid email address.");
             return;
         }
-        if (deletingAccount && auth.getCurrentUser() == null) {
+        if (password == null || password.length() < 6) {
+            error("Password must contain at least 6 characters.");
+            return;
+        }
+        if (authRequestRunning) {
+            return;
+        }
+        authRequestRunning = true;
+        final int token = generation;
+        Task<AuthResult> task = createAccount
+                ? auth.createUserWithEmailAndPassword(cleanEmail, password)
+                : auth.signInWithEmailAndPassword(cleanEmail, password);
+        task.addOnCompleteListener(this, result -> finishEmailAuthentication(
+                result, token, createAccount));
+    }
+
+    private void finishEmailAuthentication(Task<AuthResult> task, int token, boolean createAccount) {
+        authRequestRunning = false;
+        if (token != generation) {
+            if (task.isSuccessful()) {
+                auth.signOut();
+            }
+            return;
+        }
+        if (task.isSuccessful() && auth.getCurrentUser() != null) {
+            attach(auth.getCurrentUser());
+            return;
+        }
+        Exception exception = task.getException();
+        if (exception instanceof FirebaseAuthUserCollisionException) {
+            error("An account already exists for this email. Choose Sign in.");
+        } else if (exception instanceof FirebaseAuthInvalidUserException) {
+            error("No account exists for this email. Choose Create account.");
+        } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
+            error(createAccount
+                    ? "The email address or password is not valid."
+                    : "Email or password is incorrect.");
+        } else if (exception instanceof FirebaseNetworkException) {
+            error("Could not reach Firebase. Check your internet connection.");
+        } else {
+            error(createAccount
+                    ? "Could not create the account. Check Firebase Email/Password setup."
+                    : "Could not sign in. Check Firebase Email/Password setup.");
+        }
+    }
+
+    private void reauthenticateAndDelete(String password) {
+        FirebaseUser user = auth == null ? null : auth.getCurrentUser();
+        if (user == null || user.getEmail() == null) {
             error("Sign in again before deleting your account.");
             return;
         }
-
-        credentialRequestRunning = true;
-        int clientId = getResources().getIdentifier("default_web_client_id", "string", getPackageName());
-        GetGoogleIdOption option = new GetGoogleIdOption.Builder()
-                .setServerClientId(getString(clientId))
-                .setFilterByAuthorizedAccounts(deletingAccount)
-                .setAutoSelectEnabled(false)
-                .build();
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(option)
-                .build();
-        final int token = generation;
-        credentialManager.getCredentialAsync(
-                this,
-                request,
-                new CancellationSignal(),
-                ContextCompat.getMainExecutor(this),
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                    @Override
-                    public void onResult(GetCredentialResponse result) {
-                        if (token != generation) {
-                            credentialRequestRunning = false;
-                            return;
-                        }
-                        exchange(result.getCredential(), token, deletingAccount);
-                    }
-
-                    @Override
-                    public void onError(GetCredentialException exception) {
-                        credentialRequestRunning = false;
-                        if (token == generation) {
-                            error(deletingAccount
-                                    ? "Account deletion was cancelled. No data was deleted."
-                                    : "Google sign-in was not completed. Please try again.");
-                        }
-                    }
-                });
-    }
-
-    private void exchange(Credential credential, int token, boolean deletingAccount) {
-        if (!(credential instanceof CustomCredential)
-                || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
-            credentialRequestRunning = false;
-            error("Google account credential was not available.");
+        if (password == null || password.length() < 6) {
+            error("Enter your account password to delete the account.");
             return;
         }
-        try {
-            GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(
-                    ((CustomCredential) credential).getData());
-            AuthCredential firebaseCredential = GoogleAuthProvider.getCredential(google.getIdToken(), null);
-            if (deletingAccount) {
-                FirebaseUser current = auth.getCurrentUser();
-                if (current == null) {
-                    credentialRequestRunning = false;
-                    error("Your session ended. Sign in and try account deletion again.");
-                    return;
-                }
-                current.reauthenticate(firebaseCredential).addOnCompleteListener(this, task -> {
-                    credentialRequestRunning = false;
-                    if (token != generation) {
-                        return;
-                    }
-                    if (task.isSuccessful()) {
-                        deleteAccountData(current, token);
-                    } else {
-                        error("Re-authentication failed. No account data was deleted.");
-                    }
-                });
+        if (authRequestRunning) {
+            return;
+        }
+        authRequestRunning = true;
+        int token = generation;
+        AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), password);
+        user.reauthenticate(credential).addOnCompleteListener(this, task -> {
+            authRequestRunning = false;
+            if (token != generation) {
                 return;
             }
-
-            auth.signInWithCredential(firebaseCredential).addOnCompleteListener(this, task -> {
-                credentialRequestRunning = false;
-                if (token != generation) {
-                    if (task.isSuccessful()) {
-                        auth.signOut();
-                    }
-                    return;
-                }
-                if (task.isSuccessful() && auth.getCurrentUser() != null) {
-                    attach(auth.getCurrentUser());
-                } else {
-                    error("Sign-in failed. Check your internet connection and Firebase configuration.");
-                }
-            });
-        } catch (Exception exception) {
-            credentialRequestRunning = false;
-            error("Could not read the Google credential.");
-        }
+            if (task.isSuccessful()) {
+                deleteAccountData(user, token);
+            } else {
+                error("Password is incorrect. No account data was deleted.");
+            }
+        });
     }
 
     private Map<String, Object> defaultPreferences() {
@@ -266,9 +242,21 @@ public class MainActivity extends Activity {
 
     private Map<String, Object> profile(FirebaseUser user) {
         Map<String, Object> profile = new HashMap<>();
-        profile.put("displayName", user.getDisplayName() == null ? "" : user.getDisplayName());
+        profile.put("displayName", accountName(user));
         profile.put("email", user.getEmail() == null ? "" : user.getEmail());
         return profile;
+    }
+
+    private String accountName(FirebaseUser user) {
+        if (user.getDisplayName() != null && !user.getDisplayName().trim().isEmpty()) {
+            return user.getDisplayName().trim();
+        }
+        String email = user.getEmail();
+        if (email == null || email.isEmpty()) {
+            return "Saver";
+        }
+        int separator = email.indexOf('@');
+        return separator > 0 ? email.substring(0, separator) : email;
     }
 
     private void attach(FirebaseUser user) {
@@ -278,7 +266,7 @@ public class MainActivity extends Activity {
         final int token = generation;
         try {
             JSONObject account = new JSONObject();
-            account.put("name", user.getDisplayName() == null ? "" : user.getDisplayName());
+            account.put("name", accountName(user));
             account.put("email", user.getEmail() == null ? "" : user.getEmail());
             send("ncbAccount", account.toString());
         } catch (Exception exception) {
@@ -446,8 +434,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void signIn() {
-            runOnUiThread(() -> requestGoogleCredential(false));
+        public void authenticate(String email, String password, boolean createAccount) {
+            runOnUiThread(() -> authenticateWithEmail(email, password, createAccount));
         }
 
         @JavascriptInterface
@@ -552,8 +540,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void deleteAccount() {
-            runOnUiThread(() -> requestGoogleCredential(true));
+        public void deleteAccount(String password) {
+            runOnUiThread(() -> reauthenticateAndDelete(password));
         }
     }
 
